@@ -21,21 +21,13 @@
 .hero-eye { position: relative; z-index: 1; justify-self: center; width: min(100%, calc(72svh * 59 / 86)); }
 .hero-eye .card3d { view-transition-name: big-card; }
 
-/* The padding makes the icon easier to hit. The margin lines it up with the page edge again. */
-.github-link {
-  position: absolute; z-index: 2; top: 1.4rem; right: clamp(1.5rem, 6vw, 7rem); margin: -0.35rem -0.6rem;
-  padding: 0.6rem; border-radius: 6px; filter: drop-shadow(0 1px 6px #0009); transition: color 0.15s;
-}
-.github-link svg { width: 1.75rem; height: 1.75rem; }
-.github-link:hover { color: #ffe9a8; }
-
 .open-link {
   display: inline-block; padding: 0.85rem 1.8rem; border-radius: 6px;
   background: #fff; color: #17120d; font-size: 1.35rem; font-weight: 700; text-shadow: none;
   box-shadow: 0 10px 30px #0006; transition: transform 0.15s, background 0.15s;
 }
 .open-link:hover { background: #ffe9a8; transform: translateY(-2px); }
-.open-link:focus-visible, .github-link:focus-visible { outline: 3px solid #ffe9a8; outline-offset: 4px; }
+.open-link:focus-visible { outline: 3px solid #ffe9a8; outline-offset: 4px; }
 
 @media (max-width: 63.9rem) {
   .landing { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 1.5rem; padding-block: 4.5rem 1.5rem; }
@@ -44,5 +36,5 @@
   .hero-eye { order: -1; width: min(62vw, calc(40svh * 59 / 86)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .landing, .open-link, .github-link { transition: none; }
+  .landing, .open-link { transition: none; }
 }
