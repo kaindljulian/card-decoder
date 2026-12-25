@@ -12,7 +12,7 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 import { buildCardIndex } from '../src/domain/cardIndex.ts'
 import { parseCards } from '../src/domain/parseCards.ts'
 import { scoreGuesses, scoreHint, splitByColumn } from '../src/solver/evaluate.ts'
-import { costOf, ENTROPY_STEP, type Policy } from '../src/solver/policy.ts'
+import { ENTROPY_STEP, type Policy } from '../src/solver/policy.ts'
 import { fullPool, poolEntropy, type Pool } from '../src/solver/table.ts'
 
 const HINT_PRICES = [
@@ -142,8 +142,25 @@ function play(costs: number[], hintPrice: number): { usage: Usage; fit: CostFit 
     return node
   }
 
-  const rootNode = solve(root, table.columns.map((_, i) => i))!
-  rootNode.mass = 1
+  // Every challenge starts with one uniformly random property already revealed for free.
+  const allColumns = table.columns.map((_, i) => i)
+  const rootTotal = weightOf(root)
+  const usage: Usage = { attempts: 0, hints: 0 }
+  for (const column of allColumns) {
+    const rest = allColumns.filter((other) => other !== column)
+    for (const part of splitByColumn(table, root, column)) {
+      const share = weightOf(part) / rootTotal / allColumns.length
+      const child = solve(part, rest)
+      if (child) {
+        usage.attempts += share * child.usage.attempts
+        usage.hints += share * child.usage.hints
+        child.mass += share
+      } else {
+        usage.attempts += share
+      }
+    }
+  }
+
   const fit = new CostFit(costs.length)
   // Reverse post-order visits every parent before its children, so each node's
   // mass includes every path that reaches it through the memoized DAG.
@@ -153,7 +170,7 @@ function play(costs: number[], hintPrice: number): { usage: Usage; fit: CostFit 
     fit.add(node.entropy, cost, node.mass)
     for (const [child, share] of node.edges) child.mass += node.mass * share
   }
-  return { usage: rootNode.usage, fit }
+  return { usage, fit }
 }
 
 function tune(hintPrice: number): Policy {
@@ -167,8 +184,7 @@ function tune(hintPrice: number): Policy {
     const total = usage.attempts + (usage.hints ? usage.hints * hintPrice : 0)
     console.log(
       `price ${hintPrice} round ${round}: ${usage.attempts.toFixed(3)} attempts, ` +
-        `${usage.hints.toFixed(3)} hints, cost ${total.toFixed(3)} ` +
-        `(estimated ${costOf(costs, rootEntropy).toFixed(3)})`,
+        `${usage.hints.toFixed(3)} hints, cost ${total.toFixed(3)}`,
     )
     const gain = best ? best.total - total : Infinity
     if (gain > 0) best = { usage, costs, total }

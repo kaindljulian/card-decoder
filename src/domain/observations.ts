@@ -1,13 +1,14 @@
 import { PROPERTIES, type Card, type Property, type PropertyValue } from './card.ts'
 
-/** One entry of the in-game history: a failed guess or a hint. */
+/** One entry of the in-game history: the free starting clue, a failed guess, or a hint. */
 export type Observation =
+  | { kind: 'clue'; property: Property; value: PropertyValue }
   | { kind: 'guess'; cardId: number; matches: Record<Property, boolean> }
   | { kind: 'hint'; property: Property; value: PropertyValue }
 
 /** What the observations say about each property of the target. */
 export interface Knowledge {
-  /** Properties the game has revealed, by a matching guess or by a hint. */
+  /** Properties the game has revealed, by the starting clue, a matching guess, or a hint. */
   revealed: Map<Property, PropertyValue>
   /** Values the target does not have. */
   excluded: Map<Property, Set<PropertyValue>>
@@ -21,7 +22,7 @@ export function deriveKnowledge(
   const excluded: Knowledge['excluded'] = new Map(PROPERTIES.map((p) => [p, new Set()]))
 
   for (const observation of observations) {
-    if (observation.kind === 'hint') {
+    if (observation.kind === 'hint' || observation.kind === 'clue') {
       revealed.set(observation.property, observation.value)
       continue
     }

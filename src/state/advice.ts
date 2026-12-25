@@ -3,7 +3,7 @@ import { PROPERTIES } from '../domain/card.ts'
 import type { Advice } from '../solver/advise.ts'
 import type { WorkerRequest, WorkerResponse } from '../solver/worker.ts'
 import { catalog } from './catalog.ts'
-import { candidates, knowledge, solvedCard, stock } from './session.ts'
+import { candidates, knowledge, needsStartingClue, solvedCard, stock } from './session.ts'
 
 /** The solver's advice, or null while it is thinking or has nothing to say. */
 export const advice = signal<Advice | null>(null)
@@ -27,7 +27,7 @@ export function startAdvisor() {
     const index = catalog.value
     const id = ++latest
     advice.value = null
-    if (!index || solvedCard.value || candidates.value.length === 0) return
+    if (!index || needsStartingClue.value || solvedCard.value || candidates.value.length === 0) return
 
     const rows = new Set(candidates.value.map((card) => index.groupOf.get(card.id)!))
     const { revealed } = knowledge.value

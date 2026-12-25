@@ -1,7 +1,15 @@
 import { advice } from '../state/advice.ts'
 import { currentCard, showCard, suggestions, type Suggestion } from '../state/guess.ts'
-import { candidates, claimDailyLogin, session, solvedCard, startNextChallenge, stock } from '../state/session.ts'
-import { openHintDialog } from './HintDialog.tsx'
+import {
+  candidates,
+  claimDailyLogin,
+  needsStartingClue,
+  session,
+  solvedCard,
+  startNextChallenge,
+  stock,
+} from '../state/session.ts'
+import { openClueDialog, openHintDialog } from './HintDialog.tsx'
 
 const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
 const count = new Intl.NumberFormat('en', { maximumFractionDigits: 0 })
@@ -30,7 +38,7 @@ function guessStats({ solveChance, expectedLeft }: Suggestion): Stat[] {
 }
 
 interface Move {
-  kind: 'solved' | 'broken' | 'thinking' | 'guess' | 'choose' | 'hint' | 'wait'
+  kind: 'solved' | 'broken' | 'clue' | 'thinking' | 'guess' | 'choose' | 'hint' | 'wait'
   title: string
   detail?: string
   /** Shown in place of the detail. */
@@ -47,6 +55,13 @@ export function nextMove(): Move {
       kind: 'broken',
       title: 'No card fits',
       detail: 'One entry in the history is wrong. Remove it to continue.',
+    }
+  }
+  if (needsStartingClue.value) {
+    return {
+      kind: 'clue',
+      title: 'Enter the starting clue',
+      detail: 'Each challenge starts with one revealed property for free.',
     }
   }
   const current = advice.value
@@ -98,6 +113,13 @@ export function NextMoveButton({ class: className = '' }: { class?: string }) {
     return (
       <button type="button" class={button} onClick={startNextChallenge}>
         Start challenge {session.value.challenge + 1}
+      </button>
+    )
+  }
+  if (kind === 'clue') {
+    return (
+      <button type="button" class={button} onClick={() => openClueDialog()}>
+        Enter starting clue
       </button>
     )
   }

@@ -36,6 +36,12 @@ test('a hint of ATK 500 leaves the 322 cards the game shows', () => {
   assert.equal(cards.filter((card) => isCandidate(card, known)).length, 322)
 })
 
+test('a free starting clue reveals a property just like a hint', () => {
+  const known = deriveKnowledge([{ kind: 'clue', property: 'atk', value: 500 }], index.byId)
+  assert.equal(known.revealed.get('atk'), 500)
+  assert.equal(cards.filter((card) => isCandidate(card, known)).length, 322)
+})
+
 test('following the advice decodes the target without running out', () => {
   // Spread over the whole list, and the same on every run.
   for (let i = 0; i < 25; i++) {

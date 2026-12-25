@@ -61,7 +61,7 @@ export function MainView() {
               </dl>
             )}
           </div>
-          {!isSolved && (
+          {!isSolved && move.kind !== 'clue' && (
             <>
               <BestGuesses />
               <button type="button" class="btn self-start" onClick={openBrowser}>
@@ -80,7 +80,7 @@ export function MainView() {
 
         <div class="side lg:w-full lg:max-w-sm">
           <KnownProperties />
-          {!isSolved && move.kind !== 'hint' && (
+          {!isSolved && move.kind !== 'hint' && move.kind !== 'clue' && (
             <button
               type="button"
               class="btn self-start"

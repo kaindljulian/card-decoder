@@ -31,7 +31,7 @@ export function History() {
       <ol class="flex min-h-0 flex-col gap-2 overflow-y-auto pr-1">
         {observations.value.map((observation, index) => {
           const card = observationCard(observation)
-          const title = card?.name ?? 'Hint'
+          const title = card?.name ?? (observation.kind === 'clue' ? 'Starting clue' : 'Hint')
           return (
             <li key={index} class="flex items-center gap-3">
               <div class="w-9 shrink-0">

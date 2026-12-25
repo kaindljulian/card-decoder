@@ -40,6 +40,8 @@ effect(() => {
 
 export const stock = computed(() => session.value.stock)
 export const observations = computed(() => session.value.observations)
+/** Each challenge starts with one random property revealed for free. */
+export const needsStartingClue = computed(() => observations.value.length === 0)
 
 export const knowledge = computed(() =>
   deriveKnowledge(observations.value, catalog.value?.byId ?? new Map()),
@@ -84,6 +86,11 @@ export function recordGuess(cardId: number, matches: Record<Property, boolean>) 
 
 export function recordHint(property: Property, value: PropertyValue) {
   observe({ kind: 'hint', property, value })
+}
+
+/** Records the free property revealed at the start of a challenge without spending a hint. */
+export function recordClue(property: Property, value: PropertyValue) {
+  observe({ kind: 'clue', property, value })
 }
 
 /** Removes an entry that was put in by mistake and refunds it. */
