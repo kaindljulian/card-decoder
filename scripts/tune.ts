@@ -1,0 +1,192 @@
+/**
+ * Generates src/solver/policies.json from the card CSV. Run with `npm run tune`.
+ *
+ * For each hint price, this plays the solver against every possible target by
+ * walking its whole decision tree, so the averages are exact, not sampled. The
+ * costs seen at each entropy then become the cost estimate for the next round.
+ * Hint prices are independent, so each one runs in its own thread.
+ */
+import { readFileSync, writeFileSync } from 'node:fs'
+import { availableParallelism } from 'node:os'
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads'
+import { buildCardIndex } from '../src/domain/cardIndex.ts'
+import { parseCards } from '../src/domain/parseCards.ts'
+import { scoreGuesses, scoreHint, splitByColumn } from '../src/solver/evaluate.ts'
+import { costOf, ENTROPY_STEP, type Policy } from '../src/solver/policy.ts'
+import { fullPool, poolEntropy, type Pool } from '../src/solver/table.ts'
+
+const HINT_PRICES = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, Infinity]
+const MAX_ROUNDS = 8
+/** Stops once a round improves the cost by less than this many attempts. */
+const MIN_GAIN = 0.01
+
+const { table } = buildCardIndex(parseCards(readFileSync('resources/monsters.csv', 'utf8')))
+const root = fullPool(table)
+const weightOf = (pool: Pool) => pool.reduce((sum, row) => sum + table.weights[row], 0)
+
+interface Usage {
+  attempts: number
+  hints: number
+}
+
+/** Averages the cost per entropy step, with each node counted by how often it is reached. */
+class CostFit {
+  sums: number[]
+  masses: number[]
+
+  constructor(steps: number) {
+    this.sums = Array(steps).fill(0)
+    this.masses = Array(steps).fill(0)
+  }
+
+  add(entropy: number, cost: number, mass: number) {
+    const position = entropy / ENTROPY_STEP
+    const index = Math.floor(position)
+    const upper = position - index
+    for (const [i, share] of [[index, 1 - upper], [index + 1, upper]]) {
+      this.sums[i] += cost * mass * share
+      this.masses[i] += mass * share
+    }
+  }
+
+  /** Fills steps without data by interpolation and never lets the cost decrease. */
+  toCosts(): number[] {
+    const known = this.sums.flatMap((sum, i) =>
+      this.masses[i] > 0 ? [[i, sum / this.masses[i]]] : [],
+    )
+    known[0] = [0, 1]
+    const costs = this.sums.map((_, i) => {
+      const next = known.findIndex(([step]) => step >= i)
+      if (next === 0) return known[0][1]
+      if (next < 0) return known.at(-1)![1]
+      const [x0, y0] = known[next - 1]
+      const [x1, y1] = known[next]
+      return y0 + ((y1 - y0) * (i - x0)) / (x1 - x0)
+    })
+    for (let i = 1; i < costs.length; i++) costs[i] = Math.max(costs[i], costs[i - 1])
+    return costs
+  }
+}
+
+function play(costs: number[], hintPrice: number): { usage: Usage; fit: CostFit } {
+  const memo = new Map<string, Usage>()
+  const fit = new CostFit(costs.length)
+
+  function solve(pool: Pool, hidden: number[], mass: number): Usage {
+    if (pool.length === 1) return { attempts: 1, hints: 0 }
+
+    let hash = 0
+    for (const row of pool) hash = (hash * 31 + row) % 9007199254740
+    const key = `${hash}:${pool.length}:${hidden.join('')}`
+    let usage = memo.get(key)
+    if (!usage) {
+      usage = expand(pool, hidden, mass)
+      memo.set(key, usage)
+    }
+    const cost = usage.attempts + (usage.hints ? usage.hints * hintPrice : 0)
+    fit.add(poolEntropy(table, pool), cost, mass)
+    return usage
+  }
+
+  function expand(pool: Pool, hidden: number[], mass: number): Usage {
+    const total = weightOf(pool)
+    const usage: Usage = { attempts: 0, hints: 0 }
+    const visit = (part: Pool, partHidden: number[], share: number) => {
+      const { attempts, hints } = solve(part, partHidden, mass * share)
+      usage.attempts += share * attempts
+      usage.hints += share * hints
+    }
+
+    const [guess] = scoreGuesses(table, pool, costs)
+    const hint = Number.isFinite(hintPrice)
+      ? scoreHint(table, pool, hidden, costs, hintPrice)
+      : null
+
+    if (hint && hint.cost < guess.cost) {
+      usage.hints = 1
+      for (const column of hidden) {
+        const rest = hidden.filter((other) => other !== column)
+        for (const part of splitByColumn(table, pool, column)) {
+          visit(part, rest, weightOf(part) / total / hidden.length)
+        }
+      }
+      return usage
+    }
+
+    usage.attempts = 1
+    const parts = new Map<number, number[]>()
+    for (const row of pool) {
+      if (row === guess.row) continue
+      let pattern = 0
+      table.columns.forEach((column, i) => {
+        if (column[row] === column[guess.row]) pattern |= 1 << i
+      })
+      const part = parts.get(pattern)
+      if (part) part.push(row)
+      else parts.set(pattern, [row])
+    }
+    for (const [pattern, rows] of parts) {
+      const part = Uint16Array.from(rows)
+      const rest = hidden.filter((column) => !(pattern & (1 << column)))
+      visit(part, rest, weightOf(part) / total)
+    }
+    return usage
+  }
+
+  return { usage: solve(root, table.columns.map((_, i) => i), 1), fit }
+}
+
+function tune(hintPrice: number): Policy {
+  const rootEntropy = poolEntropy(table, root)
+  const steps = Math.ceil(rootEntropy / ENTROPY_STEP) + 2
+  let costs = Array.from({ length: steps }, (_, i) => 1 + (i * ENTROPY_STEP) / 4)
+  let best: { usage: Usage; costs: number[]; total: number } | undefined
+
+  for (let round = 0; round < MAX_ROUNDS; round++) {
+    const { usage, fit } = play(costs, hintPrice)
+    const total = usage.attempts + (usage.hints ? usage.hints * hintPrice : 0)
+    console.log(
+      `price ${hintPrice} round ${round}: ${usage.attempts.toFixed(3)} attempts, ` +
+        `${usage.hints.toFixed(3)} hints, cost ${total.toFixed(3)} ` +
+        `(estimated ${costOf(costs, rootEntropy).toFixed(3)})`,
+    )
+    const gain = best ? best.total - total : Infinity
+    if (gain > 0) best = { usage, costs, total }
+    if (gain < MIN_GAIN) break
+    costs = fit.toCosts()
+  }
+
+  const round = (n: number) => Math.round(n * 1000) / 1000
+  return {
+    // JSON has no Infinity, so "never use hints" is stored as a very high price.
+    hintPrice: Number.isFinite(hintPrice) ? hintPrice : 99,
+    attemptsPerCard: round(best!.usage.attempts),
+    hintsPerCard: round(best!.usage.hints),
+    costByEntropy: best!.costs.map(round),
+  }
+}
+
+function tuneInThread(hintPrice: number): Promise<Policy> {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL(import.meta.url), { workerData: hintPrice })
+    worker.once('message', resolve)
+    worker.once('error', reject)
+  })
+}
+
+if (isMainThread) {
+  // Leaves some cores free, so the computer stays usable.
+  const threads = Math.max(1, Math.floor(availableParallelism() * 0.75))
+  const policies: Policy[] = []
+  const queue = [...HINT_PRICES.entries()]
+  await Promise.all(
+    Array.from({ length: threads }, async () => {
+      for (let job = queue.shift(); job; job = queue.shift()) {
+        policies[job[0]] = await tuneInThread(job[1])
+      }
+    }),
+  )
+  writeFileSync('src/solver/policies.json', `${JSON.stringify(policies)}\n`)
+} else {
+  parentPort!.postMessage(tune(workerData as number))
+}

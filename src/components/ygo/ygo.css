@@ -1,0 +1,168 @@
+/* A card drawn in HTML. Every size is relative to the card's width, so it
+   scales from a 60 px thumbnail to a full-height card.
+   Normal, effect, ritual and pendulum colors are medians sampled from card scans. */
+.ygo {
+  --frame: #8d8a86;
+  --frame-ink: #14100c;
+  --box: #e9e2d8;
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 59 / 86;
+  border-radius: 2.4% / 1.65%;
+  background: linear-gradient(135deg, #6a7090, #343850 40%, #4c5170 70%, #2b2e42);
+  color: var(--frame-ink);
+  font-family: 'Alegreya SC', Georgia, serif;
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+  text-align: left;
+  user-select: none;
+}
+[data-frame='normal'] { --frame: #c39c55; --box: #ebdfcb; }
+[data-frame='effect'] { --frame: #b96839; --box: #e7cec3; }
+[data-frame='ritual'] { --frame: #557abb; --box: #cad6e8; }
+[data-frame='fusion'] { --frame: #8458a0; --box: #dccfe4; }
+[data-frame='synchro'] { --frame: #d3d2d0; --box: #efeeec; }
+[data-frame='xyz'] { --frame: #26242b; --box: #d9d7da; --frame-ink: #f5f2ea; }
+[data-frame='link'] { --frame: #1f629f; --box: #d2dfea; --frame-ink: #f5f2ea; }
+
+.ygo-body {
+  position: absolute;
+  inset: 2.9cqw;
+  background:
+    radial-gradient(60% 30% at 20% 8%, #fff3, transparent),
+    radial-gradient(50% 30% at 90% 60%, #0002, transparent),
+    radial-gradient(70% 25% at 10% 80%, #fff2, transparent),
+    var(--frame);
+  box-shadow: inset 0 0 1.5cqw #0006, inset 0.5cqw 0.5cqw 0.6cqw #fff5;
+}
+[data-pendulum] .ygo-body {
+  background:
+    radial-gradient(60% 30% at 20% 8%, #fff3, transparent),
+    linear-gradient(var(--frame) 48%, #2f908b 66%);
+}
+[data-pendulum] { --box: #b8dcd9; }
+
+.ygo-name {
+  position: absolute;
+  inset: 4cqw 5cqw auto;
+  top: 5.8cqw;
+  height: 10.6cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1cqw;
+  padding: 0 1cqw 0 2.4cqw;
+  font-size: 8.2cqw;
+  box-shadow: inset 0.5cqw 0.5cqw 0.4cqw #fff7, inset -0.5cqw -0.5cqw 0.4cqw #0005, 0 0 0.6cqw #0005;
+}
+.ygo-name > span:first-child { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; }
+/* Real cards squeeze long names instead of cutting them off. */
+.ygo-name > span:first-child > span { display: inline-block; transform-origin: left; transform: scaleX(var(--squeeze)); }
+.ygo-attribute { width: 9cqw; height: 9cqw; flex: none; display: block; }
+.ygo-level {
+  position: absolute;
+  top: 17.9cqw;
+  right: 9.6cqw;
+  height: 6cqw;
+  background: right / 6.3cqw 6cqw repeat-x;
+}
+.ygo-level.is-rank { right: auto; left: 9.6cqw; background-position: left; }
+.ygo-art {
+  position: absolute;
+  top: 25.2cqw;
+  left: 10.4cqw;
+  width: 79.2cqw;
+  height: 79.2cqw;
+  overflow: hidden;
+  border: 1.2cqw solid #59617f;
+  border-color: #7c86a8 #3f4560 #3f4560 #7c86a8;
+  background: #11131d;
+  box-shadow: 0 0 1cqw #0008;
+}
+[data-pendulum] .ygo-art { left: 5.4cqw; width: 89.2cqw; height: 66cqw; }
+.ygo-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; max-width: none; }
+/* Shows only the artwork of a full card scan. */
+.ygo-art img.is-scan { left: -15%; top: -34.8%; width: 129.9%; height: 191.2%; }
+[data-pendulum] .ygo-art img.is-scan { left: -7.3%; top: -40.5%; width: 114.7%; height: 226%; }
+.ygo-noart { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle, var(--glow, #4d5677), #0b0c13 78%); }
+.ygo-noart img { position: static; width: 46%; height: auto; opacity: 0.9; filter: drop-shadow(0 0 3cqw #000a); }
+.ygo-noart span { font-size: 44cqw; color: #fff9; }
+.ygo-scale {
+  position: absolute;
+  top: 91.8cqw;
+  left: 5.4cqw;
+  right: 5.4cqw;
+  height: 14.5cqw;
+  background: #cfe7e4;
+  border: 0.8cqw solid #54706f;
+}
+.ygo-box {
+  position: absolute;
+  left: 5.2cqw;
+  right: 5.2cqw;
+  bottom: 7.4cqw;
+  height: 30.2cqw;
+  display: flex;
+  flex-direction: column;
+  padding: 2cqw 2.4cqw 1.2cqw;
+  background: var(--box);
+  border: 1cqw solid #a0622d;
+  border-color: #c98a4c #7c4519 #7c4519 #c98a4c;
+  color: #14100c;
+  font-size: 5.4cqw;
+}
+.ygo-type { white-space: nowrap; }
+.ygo-text { flex: 1; min-height: 0; overflow: hidden; }
+.ygo-stats { display: flex; justify-content: flex-end; gap: 3cqw; border-top: 0.4cqw solid #14100c; padding-top: 1cqw; font-size: 5.6cqw; }
+
+.ygo-blank { display: inline-block; height: 0.8em; border-radius: 0.8cqw; background: color-mix(in srgb, currentColor 16%, #0000); box-shadow: inset 0.3cqw 0.3cqw 0.6cqw #0004; }
+.ygo-attribute.ygo-blank { height: 9cqw; border-radius: 50%; }
+.ygo-level.ygo-blank { height: 6cqw; }
+
+.card-back { width: 100%; aspect-ratio: 59 / 86; border-radius: 2.4% / 1.65%; background: #2a120a url('../../assets/card_back.svg') center / 100% 100%; }
+
+/* 3D card: two faces on one body. */
+.card3d { perspective: 1100px; }
+.card3d-body {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 59 / 86;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(calc(var(--flip, 0deg) + var(--tilt-y, 0deg)));
+  transition: transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.card3d-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 2.4% / 1.65%; }
+.card3d-face.is-back { transform: rotateY(180deg); }
+.card3d.is-tilting .card3d-body { transition-duration: 0.12s; }
+.card3d-glare {
+  position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), #fff9, #fff0 55%);
+  mix-blend-mode: soft-light;
+}
+.card3d.is-tilting .card3d-glare { opacity: 1; }
+/* The script in SpinningCard.tsx moves these, frame by frame. */
+.card3d.is-spinning { position: relative; cursor: pointer; perspective: 1500px; }
+.is-spinning .card3d-body { transition: none; will-change: transform; transform: rotateY(180deg); }
+.is-spinning .is-front { opacity: 0; will-change: opacity; overflow: hidden; }
+.spin-shadow {
+  position: absolute; inset: 8% 4% -5%; border-radius: 5%;
+  background: #000b; filter: blur(34px); will-change: transform;
+}
+.spin-shine {
+  position: absolute; inset: -10% 0; width: 100%; pointer-events: none; will-change: transform;
+  background: linear-gradient(105deg, #fff0 28%, #ffffff0d 38%, #ffffff5e 50%, #ffffff0d 62%, #fff0 72%);
+  transform: translateX(var(--shine, -200%));
+}
+/* The card is 4px thick. Rounded layers between the faces fill the corners, and a strip
+   closes each long side, which the layers leave open when the card is side on. */
+.is-spinning .is-front { transform: translateZ(2px); }
+.is-spinning .is-back { transform: rotateY(180deg) translateZ(2px); }
+.card3d-layer { position: absolute; inset: 0; border-radius: 2.4% / 1.65%; background: #cdb898; }
+.card3d-edge { position: absolute; top: 1.65%; bottom: 1.65%; width: 3.6px; background: #cdb898; }
+.card3d-edge.is-left { left: -1.8px; transform: rotateY(90deg); }
+.card3d-edge.is-right { right: -1.8px; transform: rotateY(90deg); }
+@media (prefers-reduced-motion: reduce) {
+  .card3d-body { transition: none; }
+}

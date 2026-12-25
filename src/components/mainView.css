@@ -1,0 +1,51 @@
+@import '@fontsource-variable/alegreya/wght.css';
+@import '@fontsource/alegreya-sc/latin-700.css';
+
+/* The page takes the frame color of the card you are about to guess. */
+.table-top {
+  --deep: color-mix(in oklab, var(--frame, #8a5226) var(--strength, 72%), #000);
+  display: flex; flex-direction: column; min-height: 100svh;
+  /* The turning card must never add a scroll bar. */
+  overflow: clip;
+  font-family: 'Alegreya Variable', Georgia, serif;
+  font-size: 1.1rem;
+  color: #fff;
+  background-color: var(--deep);
+  background-image: radial-gradient(60% 75% at 50% 50%, #ffffff3d, #fff0 75%), linear-gradient(#0000 60%, #0003);
+  transition: background-color 0.7s;
+}
+.table-top[data-pendulum] { background-image: radial-gradient(60% 75% at 50% 50%, #ffffff33, #fff0 75%), linear-gradient(#0000 35%, #1f6e69 85%); }
+.table-top[data-frame='synchro'] { --strength: 48%; }
+.table-top .btn-ghost { color: inherit; }
+.table-top .btn-ghost:hover { background: #ffffff24; border-color: #0000; }
+.table-top h1, .table-top h2 { font-family: 'Alegreya SC', Georgia, serif; font-weight: 700; }
+/* Seen from far away, so the near edge does not grow out of the window in a flip. */
+.table-top .hero-card { perspective: 380svh; view-transition-name: big-card; width: min(100%, calc((100svh - 10.6rem) * 59 / 86)); margin-inline: auto; filter: drop-shadow(0 26px 34px #0008); }
+.table-top .part {
+  position: relative; cursor: pointer; font: inherit; color: inherit; line-height: inherit;
+  border-radius: 1.2cqw; outline: 0.5cqw dashed color-mix(in oklab, currentColor 60%, #0000); outline-offset: 0.7cqw;
+}
+.table-top .part::after { content: ''; position: absolute; inset: -2.4cqw -1cqw; }
+.table-top .part:enabled:hover { outline-style: solid; }
+.table-top .part:disabled { cursor: default; outline-color: #0000; }
+.table-top .part.is-match { outline: 0.9cqw solid #00a152; background: #00c26599; box-shadow: 0 0 4cqw #00e676; }
+.table-top .part.is-miss { opacity: 0.42; text-decoration: line-through; }
+.table-top .ygo-level .part { position: absolute; inset: 0; }
+.table-top .ygo-level .part.is-match { background: none; }
+.table-top .ygo-name .part { border-radius: 99px; flex: none; }
+.table-top .ygo-type { font-size: 6cqw; letter-spacing: 0.02em; }
+.table-top .hero-card .ygo-type { display: flex; gap: 1.8cqw; }
+.table-top .hero-card .ygo-stats { gap: 5cqw; padding: 1.4cqw 1cqw 0.6cqw; }
+.table-top .side { display: flex; flex-direction: column; justify-content: safe center; gap: 1.6rem; min-height: 0; min-width: 0; }
+.table-top .option { display: grid; grid-template-columns: 2.9rem 1fr; gap: 0.9rem; align-items: center; width: 100%; padding: 0.35rem; text-align: left; cursor: pointer; border-radius: 6px; }
+.table-top .option:hover { background: #ffffff24; }
+.table-top .option.is-current { background: #fff; color: #17120d; }
+@media (min-width: 64rem) {
+  .table-top { height: max(100svh, 38rem); }
+  .table-top .hero-column { width: calc((100svh - 10.6rem) * 59 / 86); }
+}
+@media (min-width: 64rem) and (max-height: 850px) {
+  .table-top .side { gap: 0.9rem; font-size: 1rem; }
+  .table-top .side h2 { font-size: 1.7rem; }
+  .table-top .option { grid-template-columns: 2.1rem 1fr; padding: 0.2rem 0.35rem; }
+}

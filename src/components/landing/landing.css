@@ -1,0 +1,41 @@
+.landing {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem;
+  min-height: 100svh;
+  padding: 5rem clamp(1.5rem, 6vw, 7rem);
+  overflow: clip;
+  background: color-mix(in oklab, var(--tint) 55%, #000);
+  color: #fff;
+  font-family: 'Alegreya Variable', Georgia, serif;
+  transition: background 1.2s;
+}
+.vortex { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Keeps the text readable. */
+.hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, #000a, #0000 62%); }
+.hero-name, .hero-copy h1 { font-family: 'Alegreya SC', Georgia, serif; font-weight: 700; }
+.hero-name { position: absolute; top: 1.4rem; left: clamp(1.5rem, 6vw, 7rem); font-size: 1.5rem; }
+.hero-copy { position: relative; z-index: 2; max-width: 38rem; text-shadow: 0 1px 14px #0009; }
+.hero-copy h1 { margin-bottom: 2.2rem; font-size: clamp(3.4rem, 8.2vw, 8.5rem); line-height: 0.88; letter-spacing: -0.02em; text-wrap: balance; }
+.hero-eye { position: relative; z-index: 1; justify-self: center; width: min(100%, calc(72svh * 59 / 86)); }
+.hero-eye .card3d { view-transition-name: big-card; }
+
+.open-link {
+  display: inline-block; padding: 0.85rem 1.8rem; border-radius: 6px;
+  background: #fff; color: #17120d; font-size: 1.35rem; font-weight: 700; text-shadow: none;
+  box-shadow: 0 10px 30px #0006; transition: transform 0.15s, background 0.15s;
+}
+.open-link:hover { background: #ffe9a8; transform: translateY(-2px); }
+.open-link:focus-visible { outline: 3px solid #ffe9a8; outline-offset: 4px; }
+
+@media (max-width: 63.9rem) {
+  .landing { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 1.5rem; padding-block: 4.5rem 1.5rem; }
+  .hero-shade { background: linear-gradient(#0003, #0000 20% 45%, #000a 75%); }
+  .hero-copy h1 { margin-bottom: 1.5rem; }
+  .hero-eye { order: -1; width: min(62vw, calc(40svh * 59 / 86)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing, .open-link { transition: none; }
+}

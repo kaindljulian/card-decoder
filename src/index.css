@@ -1,0 +1,64 @@
+@import 'tailwindcss';
+@plugin 'daisyui' {
+  themes: light --default;
+}
+
+/* The frame colors of the card in ygo.css, as a small card-shaped chip. */
+.frame-swatch {
+  flex: none;
+  width: 0.8em;
+  height: 1.15em;
+  border-radius: 0.12em;
+  background: var(--frame, #8d8a86);
+  box-shadow: 0 0 0 1px color-mix(in oklab, currentColor 35%, transparent);
+}
+.frame-swatch[data-pendulum] {
+  background: linear-gradient(var(--frame) 45%, #2f908b 55%);
+}
+
+/* Scroll bars: a thumb in the theme's color that floats without a track. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary) transparent;
+}
+@supports selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  ::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    min-height: 48px;
+    border: 4px solid transparent;
+    border-radius: 99px;
+    background: color-mix(in oklab, var(--color-primary) 60%, transparent) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    border-width: 2px;
+    background-color: var(--color-primary);
+  }
+}
+
+.stock-number {
+  width: 2.2ch;
+  border-bottom: 2px dotted color-mix(in oklab, currentColor 40%, transparent);
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  appearance: textfield;
+}
+.stock-number::-webkit-inner-spin-button {
+  display: none;
+}
+.stock-number:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
