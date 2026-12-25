@@ -47,17 +47,17 @@ A hint reveals a random property that you do not know yet. Attempts and hints bo
 
 `scripts/tune.ts` works out what each price leads to. It plays every possible target and records the average attempts and hints per card. The app then picks the price that decodes the most cards with the attempts, hints and logins you have left.
 
-For a 9 day event with 3 attempts and 3 hints at the start:
+For a 9 day event with 4 attempts and 3 hints at the start (+4 attempts and +1 hint per daily login):
 
 | Hint price | Attempts per card | Hints per card | Estimated cards |
 | --- | --- | --- | --- |
-| 0.5 | 1.2 | 4.1 | 2.7 |
-| 1.0 | 2.9 | 1.9 | 5.8 |
-| 1.2 | 3.6 | 1.4 | 7.6 |
-| 1.5 | 4.7 | 0.5 | 5.8 |
-| Never use hints | 5.7 | 0 | 4.7 |
+| 0.5 | 1.2 | 4.2 | 8.3 |
+| 1.0 | 2.9 | 1.9 | 9.1 |
+| 1.3 | 3.9 | 1.1 | 9.3 |
+| 1.5 | 4.7 | 0.5 | 7.7 |
+| Never use hints | 5.7 | 0 | 6.3 |
 
-The estimate divides the total attempts and hints by the averages per card, so it counts the unfinished last card as a fraction. In simulated events the solver decodes about 7.3 cards on average.
+The estimate assumes any attempts left after hints run out continue decoding cards without hints, and counts the unfinished last card as a fraction. In simulated events the solver decodes about 9.0 cards on average.
 
 `npm run tune` needs to be run after a large card update.
 

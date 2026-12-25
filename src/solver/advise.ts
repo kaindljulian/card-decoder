@@ -37,17 +37,18 @@ export function advise(table: SolverTable, { pool, hidden, stock }: AdviceReques
   const policy = choosePolicy(policies, budget)
   const costs = policy.costByEntropy
 
-  const isLastAttempt = budget.attempts <= 1
+  const isLastAttempt = budget.attempts === 1
   const guesses = scoreGuesses(table, pool, costs)
+  const bestGuessCost = guesses[0].cost
   // Narrowing the pool is pointless without another attempt to use it.
   if (isLastAttempt) guesses.sort((a, b) => b.solveChance - a.solveChance)
 
   const hintScore =
-    budget.hints > 0 && pool.length > 1
+    budget.attempts > 0 && budget.hints > 0 && pool.length > 1
       ? scoreHint(table, pool, hidden, costs, policy.hintPrice)
       : null
   const hint = hintScore && {
-    saves: guesses[0].cost - (hintScore.cost - policy.hintPrice),
+    saves: bestGuessCost - (hintScore.cost - policy.hintPrice),
     price: policy.hintPrice,
     expectedLeft: hintScore.expectedLeft,
   }

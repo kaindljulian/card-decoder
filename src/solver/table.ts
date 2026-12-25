@@ -29,5 +29,5 @@ export function poolEntropy(table: SolverTable, pool: Pool): number {
     total += weight
     sum += weight * LOG2[weight]
   }
-  return total ? LOG2[total] - sum / total : 0
+  return total ? Math.max(0, LOG2[total] - sum / total) : 0
 }

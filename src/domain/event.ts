@@ -1,5 +1,5 @@
 /** What each daily login adds. */
-export const ATTEMPTS_PER_DAY = 3
+export const ATTEMPTS_PER_DAY = 4
 export const HINTS_PER_DAY = 1
 
 /** Attempts and hints both carry over between days and between target cards. */

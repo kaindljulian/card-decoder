@@ -14,7 +14,7 @@ const STORAGE_KEY = 'card-decoder:session:v1'
 
 const NEW_SESSION: Session = {
   challenge: 1,
-  stock: { attempts: 3, hints: 3, loginsLeft: 8 },
+  stock: { attempts: 4, hints: 3, loginsLeft: 8 },
   observations: [],
 }
 

@@ -7,6 +7,8 @@ import type { Stock } from '../src/domain/event.ts'
 import { deriveKnowledge, isCandidate, type Observation } from '../src/domain/observations.ts'
 import { parseCards } from '../src/domain/parseCards.ts'
 import { advise } from '../src/solver/advise.ts'
+import policies from '../src/solver/policies.json' with { type: 'json' }
+import { choosePolicy, costOf } from '../src/solver/policy.ts'
 import { fullPool } from '../src/solver/table.ts'
 
 const cards = parseCards(readFileSync('resources/monsters.csv', 'utf8'))
@@ -69,7 +71,7 @@ test('following the advice decodes the target without running out', () => {
 
 test('waits for the next hint if that beats guessing', () => {
   // The best opening guess matched only Frame and Attribute.
-  const stock = { attempts: 3, hints: 0, loginsLeft: 3 }
+  const stock = { attempts: 4, hints: 0, loginsLeft: 3 }
   const all = { pool: fullPool(index.table), hidden: [0, 1, 2, 3, 4, 5], stock }
   const [opening] = index.groups[advise(index.table, all).guesses[0].row]
   const matches = { frame: true, attribute: true, level: false, type: false, atk: false, def: false }
@@ -78,10 +80,10 @@ test('waits for the next hint if that beats guessing', () => {
   const request = { pool: Uint16Array.from(new Set(rows)), hidden: [2, 3, 4, 5] }
   const actionFor = (stock: Stock) => advise(index.table, { ...request, stock }).action
 
-  // The total is 12 attempts and 3 hints in the first two cases.
+  // The total is 16 attempts and 3 hints in the first two cases.
   assert.equal(actionFor(stock), 'wait')
-  assert.equal(actionFor({ attempts: 6, hints: 1, loginsLeft: 2 }), 'hint')
-  assert.equal(actionFor({ attempts: 12, hints: 0, loginsLeft: 0 }), 'guess', 'no hint will come')
+  assert.equal(actionFor({ attempts: 8, hints: 1, loginsLeft: 2 }), 'hint')
+  assert.equal(actionFor({ attempts: 16, hints: 0, loginsLeft: 0 }), 'guess', 'no hint will come')
 })
 
 test('uses every hint before the last attempt', () => {
@@ -94,4 +96,24 @@ test('uses every hint before the last attempt', () => {
   const { action, guesses } = advise(index.table, { ...request, stock: { ...last, hints: 0 } })
   assert.equal(action, 'guess')
   assert.ok(guesses.every((guess) => guess.solveChance <= guesses[0].solveChance))
+})
+
+test('uses scarce hints instead of falling back to never using hints', () => {
+  assert.ok(choosePolicy(policies, { attempts: 12, hints: 1 }).hintsPerCard > 0)
+  assert.ok(choosePolicy(policies, { attempts: 27, hints: 1 }).hintsPerCard > 0)
+  assert.equal(choosePolicy(policies, { attempts: 12, hints: 0 }).hintsPerCard, 0)
+})
+
+test('does not recommend a hint when no attempts remain', () => {
+  const res = advise(index.table, {
+    pool: fullPool(index.table),
+    hidden: [0, 1, 2, 3, 4, 5],
+    stock: { attempts: 0, hints: 1, loginsLeft: 0 },
+  })
+  assert.equal(res.action, 'wait')
+  assert.equal(res.hint, null)
+})
+
+test('costOf clamps tiny negative floating-point entropy to zero', () => {
+  assert.equal(costOf([1, 1.3, 1.5], -1e-16), 1)
 })

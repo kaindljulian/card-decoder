@@ -15,7 +15,10 @@ import { scoreGuesses, scoreHint, splitByColumn } from '../src/solver/evaluate.t
 import { costOf, ENTROPY_STEP, type Policy } from '../src/solver/policy.ts'
 import { fullPool, poolEntropy, type Pool } from '../src/solver/table.ts'
 
-const HINT_PRICES = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, Infinity]
+const HINT_PRICES = [
+  0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2, 2.2,
+  Infinity,
+]
 const MAX_ROUNDS = 8
 /** Stops once a round improves the cost by less than this many attempts. */
 const MIN_GAIN = 0.01
@@ -51,10 +54,10 @@ class CostFit {
 
   /** Fills steps without data by interpolation and never lets the cost decrease. */
   toCosts(): number[] {
-    const known = this.sums.flatMap((sum, i) =>
-      this.masses[i] > 0 ? [[i, sum / this.masses[i]]] : [],
-    )
-    known[0] = [0, 1]
+    const known: [number, number][] = [[0, 1]]
+    for (let i = 1; i < this.sums.length; i++) {
+      if (this.masses[i] > 0) known.push([i, this.sums[i] / this.masses[i]])
+    }
     const costs = this.sums.map((_, i) => {
       const next = known.findIndex(([step]) => step >= i)
       if (next === 0) return known[0][1]
@@ -68,33 +71,36 @@ class CostFit {
   }
 }
 
+interface StateNode {
+  usage: Usage
+  entropy: number
+  edges: [StateNode, number][]
+  mass: number
+}
+
 function play(costs: number[], hintPrice: number): { usage: Usage; fit: CostFit } {
-  const memo = new Map<string, Usage>()
-  const fit = new CostFit(costs.length)
+  const memo = new Map<string, StateNode>()
+  const order: StateNode[] = []
 
-  function solve(pool: Pool, hidden: number[], mass: number): Usage {
-    if (pool.length === 1) return { attempts: 1, hints: 0 }
+  function solve(pool: Pool, hidden: number[]): StateNode | null {
+    if (pool.length === 1) return null
 
-    let hash = 0
-    for (const row of pool) hash = (hash * 31 + row) % 9007199254740
-    const key = `${hash}:${pool.length}:${hidden.join('')}`
-    let usage = memo.get(key)
-    if (!usage) {
-      usage = expand(pool, hidden, mass)
-      memo.set(key, usage)
-    }
-    const cost = usage.attempts + (usage.hints ? usage.hints * hintPrice : 0)
-    fit.add(poolEntropy(table, pool), cost, mass)
-    return usage
-  }
+    const key = `${pool.join(',')}|${hidden.join('')}`
+    let node = memo.get(key)
+    if (node) return node
 
-  function expand(pool: Pool, hidden: number[], mass: number): Usage {
     const total = weightOf(pool)
     const usage: Usage = { attempts: 0, hints: 0 }
+    const edges: [StateNode, number][] = []
     const visit = (part: Pool, partHidden: number[], share: number) => {
-      const { attempts, hints } = solve(part, partHidden, mass * share)
-      usage.attempts += share * attempts
-      usage.hints += share * hints
+      const child = solve(part, partHidden)
+      if (child) {
+        usage.attempts += share * child.usage.attempts
+        usage.hints += share * child.usage.hints
+        edges.push([child, share])
+      } else {
+        usage.attempts += share
+      }
     }
 
     const [guess] = scoreGuesses(table, pool, costs)
@@ -110,30 +116,44 @@ function play(costs: number[], hintPrice: number): { usage: Usage; fit: CostFit 
           visit(part, rest, weightOf(part) / total / hidden.length)
         }
       }
-      return usage
+    } else {
+      usage.attempts = 1
+      const parts = new Map<number, number[]>()
+      for (const row of pool) {
+        if (row === guess.row) continue
+        let pattern = 0
+        table.columns.forEach((column, i) => {
+          if (column[row] === column[guess.row]) pattern |= 1 << i
+        })
+        const part = parts.get(pattern)
+        if (part) part.push(row)
+        else parts.set(pattern, [row])
+      }
+      for (const [pattern, rows] of parts) {
+        const part = Uint16Array.from(rows)
+        const rest = hidden.filter((column) => !(pattern & (1 << column)))
+        visit(part, rest, weightOf(part) / total)
+      }
     }
 
-    usage.attempts = 1
-    const parts = new Map<number, number[]>()
-    for (const row of pool) {
-      if (row === guess.row) continue
-      let pattern = 0
-      table.columns.forEach((column, i) => {
-        if (column[row] === column[guess.row]) pattern |= 1 << i
-      })
-      const part = parts.get(pattern)
-      if (part) part.push(row)
-      else parts.set(pattern, [row])
-    }
-    for (const [pattern, rows] of parts) {
-      const part = Uint16Array.from(rows)
-      const rest = hidden.filter((column) => !(pattern & (1 << column)))
-      visit(part, rest, weightOf(part) / total)
-    }
-    return usage
+    node = { usage, entropy: poolEntropy(table, pool), edges, mass: 0 }
+    memo.set(key, node)
+    order.push(node)
+    return node
   }
 
-  return { usage: solve(root, table.columns.map((_, i) => i), 1), fit }
+  const rootNode = solve(root, table.columns.map((_, i) => i))!
+  rootNode.mass = 1
+  const fit = new CostFit(costs.length)
+  // Reverse post-order visits every parent before its children, so each node's
+  // mass includes every path that reaches it through the memoized DAG.
+  for (let i = order.length - 1; i >= 0; i--) {
+    const node = order[i]
+    const cost = node.usage.attempts + (node.usage.hints ? node.usage.hints * hintPrice : 0)
+    fit.add(node.entropy, cost, node.mass)
+    for (const [child, share] of node.edges) child.mass += node.mass * share
+  }
+  return { usage: rootNode.usage, fit }
 }
 
 function tune(hintPrice: number): Policy {
