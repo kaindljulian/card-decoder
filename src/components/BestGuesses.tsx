@@ -14,8 +14,8 @@ export function BestGuesses() {
           >
             <YgoCard card={card} />
             <span class="min-w-0">
-              <span class="block truncate text-lg leading-tight font-bold">{card.name}</span>
-              <span class="text-base" title="Average number of cards left if the guess is wrong">
+              <span class="card-name block truncate text-lg leading-tight font-bold">{card.name}</span>
+              <span class="text-sm" title="Average number of cards left if the guess is wrong">
                 {formatChance(solveChance)}, avg. {formatLeft(expectedLeft)} left
               </span>
             </span>

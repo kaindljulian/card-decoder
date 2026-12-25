@@ -1,8 +1,10 @@
 /* A card drawn in HTML. Every size is relative to the card's width, so it
    scales from a 60 px thumbnail to a full-height card.
    Normal, effect, ritual and pendulum colors are medians sampled from card scans. */
+
+/* The gray of an unknown frame, for the blank card and the page behind it. */
+.ygo, .table-top { --frame: #8d8a86; }
 .ygo {
-  --frame: #8d8a86;
   --frame-ink: #14100c;
   --box: #e9e2d8;
   container-type: inline-size;

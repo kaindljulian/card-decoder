@@ -7,7 +7,7 @@ import { PropertyText } from './PropertyText.tsx'
 export function KnownProperties() {
   return (
     <section>
-      <h2 class="mb-2 text-2xl">What you know</h2>
+      <h2 class="mb-2 text-2xl">What is known</h2>
       <dl class="grid grid-cols-[auto_auto_1fr] items-center gap-x-3 gap-y-1.5 text-lg">
         {slots.value.map(({ property, known }) => (
           <div key={property} class="contents">

@@ -38,7 +38,7 @@ export function History() {
                 {card ? <YgoCard card={card} /> : <div class="aspect-59/86 rounded-sm bg-[#1d9a7e]" />}
               </div>
               <div class="min-w-0 grow">
-                <p class="truncate leading-tight font-bold">{title}</p>
+                <p class={`truncate leading-tight font-bold ${card ? 'card-name text-lg' : ''}`}>{title}</p>
                 <div class="mt-1 flex gap-1">
                   {observationCells(observation).map(({ property, value, isMatch }) => (
                     <span

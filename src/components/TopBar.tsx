@@ -35,7 +35,7 @@ export function TopBar() {
       <div class="flex items-center gap-2">
         <button
           type="button"
-          class="btn btn-sm btn-secondary"
+          class="btn btn-sm btn-primary"
           title={`Adds ${ATTEMPTS_PER_DAY} attempts and ${HINTS_PER_DAY} hint`}
           disabled={stock.value.loginsLeft === 0}
           onClick={claimDailyLogin}

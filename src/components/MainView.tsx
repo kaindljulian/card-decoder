@@ -1,6 +1,6 @@
 import { useEffect } from 'preact/hooks'
 import { currentCard, showBlankCard } from '../state/guess.ts'
-import { solvedCard, stock } from '../state/session.ts'
+import { knowledge, solvedCard, stock } from '../state/session.ts'
 import { BestGuesses } from './BestGuesses.tsx'
 import { openBrowser } from './BrowserDialog.tsx'
 import { GuessActions } from './GuessActions.tsx'
@@ -33,7 +33,9 @@ export function MainView() {
 
   const move = nextMove()
   const isSolved = solvedCard.value !== null
-  const [base, pendulum] = currentCard.value?.frame.split('_') ?? []
+  // The blank card already has the target's frame once that is revealed.
+  const frame = currentCard.value?.frame ?? knowledge.value.revealed.get('frame')
+  const [base, pendulum] = frame === undefined ? [] : String(frame).split('_')
   return (
     <div
       class="table-top"
@@ -53,7 +55,7 @@ export function MainView() {
                 {move.stats.map(({ label, value }) => (
                   <div key={label} class="flex flex-col">
                     <dt class="text-base">{label}</dt>
-                    <dd class="text-3xl leading-tight font-bold lining-nums">{value}</dd>
+                    <dd class="text-3xl leading-tight font-bold">{value}</dd>
                   </div>
                 ))}
               </dl>

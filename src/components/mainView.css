@@ -1,14 +1,11 @@
 @import '@fontsource-variable/alegreya/wght.css';
 @import '@fontsource/alegreya-sc/latin-700.css';
 
-/* The page takes the frame color of the card you are about to guess. */
 .table-top {
-  --deep: color-mix(in oklab, var(--frame, #8a5226) var(--strength, 72%), #000);
+  --deep: color-mix(in oklab, var(--frame) var(--strength, 72%), #000);
   display: flex; flex-direction: column; min-height: 100svh;
   /* The turning card must never add a scroll bar. */
   overflow: clip;
-  font-family: 'Alegreya Variable', Georgia, serif;
-  font-size: 1.1rem;
   color: #fff;
   background-color: var(--deep);
   background-image: radial-gradient(60% 75% at 50% 50%, #ffffff3d, #fff0 75%), linear-gradient(#0000 60%, #0003);
@@ -18,7 +15,9 @@
 .table-top[data-frame='synchro'] { --strength: 48%; }
 .table-top .btn-ghost { color: inherit; }
 .table-top .btn-ghost:hover { background: #ffffff24; border-color: #0000; }
-.table-top h1, .table-top h2 { font-family: 'Alegreya SC', Georgia, serif; font-weight: 700; }
+.table-top h1, .table-top h2 { font-weight: 700; letter-spacing: -0.015em; }
+/* Card names look printed. All other text uses the normal UI font. */
+.table-top .card-name { font-family: 'Alegreya Variable', Georgia, serif; }
 /* Seen from far away, so the near edge does not grow out of the window in a flip. */
 .table-top .hero-card { perspective: 380svh; view-transition-name: big-card; width: min(100%, calc((100svh - 10.6rem) * 59 / 86)); margin-inline: auto; filter: drop-shadow(0 26px 34px #0008); }
 .table-top .part {
@@ -45,7 +44,7 @@
   .table-top .hero-column { width: calc((100svh - 10.6rem) * 59 / 86); }
 }
 @media (min-width: 64rem) and (max-height: 850px) {
-  .table-top .side { gap: 0.9rem; font-size: 1rem; }
+  .table-top .side { gap: 0.9rem; }
   .table-top .side h2 { font-size: 1.7rem; }
   .table-top .option { grid-template-columns: 2.1rem 1fr; padding: 0.2rem 0.35rem; }
 }
