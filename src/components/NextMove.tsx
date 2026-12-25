@@ -61,7 +61,7 @@ export function nextMove(): Move {
     return {
       kind: 'clue',
       title: 'Enter the starting clue',
-      detail: 'Each challenge starts with one revealed property for free.',
+      detail: 'Each card starts with one revealed property.',
     }
   }
   const current = advice.value
