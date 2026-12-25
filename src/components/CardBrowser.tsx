@@ -72,7 +72,7 @@ export function CardBrowser({ onPick }: Props) {
     <div class="flex h-full flex-col gap-2">
       <input
         type="search"
-        class="input w-full"
+        class="input input-sm w-full shrink-0"
         placeholder="Text search"
         aria-label="Search cards by name"
         value={query.value}

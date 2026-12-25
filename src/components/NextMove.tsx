@@ -11,11 +11,10 @@ export const formatChance = (chance: number) =>
   chance === 0 ? 'Probe' : chance < 0.001 ? '<0.1%' : percent.format(chance)
 export const formatLeft = (left: number) => (left < 10 ? decimal : count).format(left)
 
-/** "Challenge 1, 322 cards possible" */
 export function challengeSummary(): string {
   const { length } = candidates.value
   const cards = `${length.toLocaleString('en')} ${length === 1 ? 'card' : 'cards'} possible`
-  return `Challenge ${session.value.challenge}, ${cards}`
+  return cards
 }
 
 interface Stat {
