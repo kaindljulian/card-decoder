@@ -16,10 +16,10 @@
   background: linear-gradient(var(--frame) 45%, #2f908b 55%);
 }
 
-/* Scroll bars: a thumb in the theme's color that floats without a track. */
+/* Scroll bars: a gray thumb that floats without a track. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-primary) transparent;
+  scrollbar-color: var(--color-neutral-400) transparent;
 }
 @supports selector(::-webkit-scrollbar) {
   * {
@@ -38,11 +38,11 @@
     min-height: 48px;
     border: 4px solid transparent;
     border-radius: 99px;
-    background: color-mix(in oklab, var(--color-primary) 60%, transparent) padding-box;
+    background: var(--color-neutral-400) padding-box;
   }
   ::-webkit-scrollbar-thumb:hover {
     border-width: 2px;
-    background-color: var(--color-primary);
+    background-color: var(--color-neutral-500);
   }
 }
 

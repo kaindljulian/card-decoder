@@ -4,12 +4,10 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 2rem;
-  min-height: 100svh;
+  min-height: 100%;
   padding: 5rem clamp(1.5rem, 6vw, 7rem);
   overflow: clip;
-  background: color-mix(in oklab, var(--tint) 55%, #000);
   color: #fff;
-  transition: background 1.2s;
 }
 .vortex { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Keeps the text readable. */
@@ -36,5 +34,5 @@
   .hero-eye { order: -1; width: min(62vw, calc(40svh * 59 / 86)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .landing, .open-link { transition: none; }
+  .open-link { transition: none; }
 }

@@ -101,13 +101,10 @@ export function Vortex({ color, eye, energy }: Props) {
       gl.drawArrays(gl.TRIANGLES, 0, 3)
       if (!isCalm) frame = requestAnimationFrame(draw)
     }
-    const resize = () => {
+    /** Puts the eye of the swirl behind the eye element. */
+    const aim = () => {
       const box = canvas.getBoundingClientRect()
       const hole = eyeElement.getBoundingClientRect()
-      canvas.width = Math.max(1, box.width * RESOLUTION)
-      canvas.height = Math.max(1, box.height * RESOLUTION)
-      gl.viewport(0, 0, canvas.width, canvas.height)
-      gl.uniform2f(size, canvas.width, canvas.height)
       gl.uniform2f(
         center,
         (hole.left + hole.width / 2 - box.left) * RESOLUTION,
@@ -115,8 +112,18 @@ export function Vortex({ color, eye, energy }: Props) {
       )
       if (isCalm) draw(0)
     }
+    const resize = () => {
+      const box = canvas.getBoundingClientRect()
+      canvas.width = Math.max(1, box.width * RESOLUTION)
+      canvas.height = Math.max(1, box.height * RESOLUTION)
+      gl.viewport(0, 0, canvas.width, canvas.height)
+      gl.uniform2f(size, canvas.width, canvas.height)
+      aim()
+    }
     const resizing = new ResizeObserver(resize)
     resizing.observe(canvas)
+    // The canvas stays in place while the eye element scrolls. Scroll events do not bubble.
+    addEventListener('scroll', aim, { capture: true, passive: true })
     // Off screen, there is nothing to draw.
     const visibility = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame)
@@ -126,6 +133,7 @@ export function Vortex({ color, eye, energy }: Props) {
     return () => {
       cancelAnimationFrame(frame)
       resizing.disconnect()
+      removeEventListener('scroll', aim, { capture: true })
       visibility.disconnect()
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     }
