@@ -30,7 +30,7 @@ export function LandingPage() {
     <main class="landing" style={{ '--tint': color }}>
       <Vortex color={color} eye={eye} energy={energy} />
       <div class="hero-shade" />
-      <p class="hero-name">Card Decoder</p>
+      <p class="hero-name">Card Decoder Companion</p>
       <div class="hero-copy">
         <h1>Which card is it?</h1>
         <OpenLink />

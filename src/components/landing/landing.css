@@ -15,7 +15,7 @@
 /* Keeps the text readable. */
 .hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, #000a, #0000 62%); }
 .hero-name, .hero-copy h1 { font-weight: 700; }
-.hero-name { position: absolute; top: 1.4rem; left: clamp(1.5rem, 6vw, 7rem); font-size: 1.5rem; }
+.hero-name { position: absolute; top: 1.4rem; left: clamp(1.5rem, 6vw, 7rem); font-family: 'Alegreya SC', Georgia, serif; font-size: 1.5rem; }
 .hero-copy { position: relative; z-index: 2; max-width: 38rem; text-shadow: 0 1px 14px #0009; }
 .hero-copy h1 { margin-bottom: 2.2rem; font-family: 'Alegreya SC', Georgia, serif; font-size: clamp(3.4rem, 8.2vw, 8.5rem); line-height: 0.88; letter-spacing: -0.02em; text-wrap: balance; }
 .hero-eye { position: relative; z-index: 1; justify-self: center; width: min(100%, calc(72svh * 59 / 86)); }

@@ -16,7 +16,8 @@
 .table-top .btn-ghost { color: inherit; }
 .table-top .btn-ghost:hover { background: #ffffff24; border-color: #0000; }
 .table-top h1, .table-top h2 { font-weight: 700; letter-spacing: -0.015em; }
-/* Card names look printed. All other text uses the normal UI font. */
+/* The logo and card names look printed. All other text uses the normal UI font. */
+.table-top > header h1 { font-family: 'Alegreya SC', Georgia, serif; letter-spacing: normal; }
 .table-top .card-name { font-family: 'Alegreya Variable', Georgia, serif; }
 /* Seen from far away, so the near edge does not grow out of the window in a flip. */
 .table-top .hero-card { perspective: 380svh; view-transition-name: big-card; width: min(100%, calc((100svh - 10.6rem) * 59 / 86)); margin-inline: auto; filter: drop-shadow(0 26px 34px #0008); }

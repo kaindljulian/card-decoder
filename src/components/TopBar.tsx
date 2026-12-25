@@ -27,7 +27,7 @@ export function TopBar() {
   return (
     <header class="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-2.5">
       <h1 class="mr-auto text-2xl font-bold">
-        <Link to="/">Card Decoder</Link>
+        <Link to="/">Card Decoder Companion</Link>
       </h1>
       <StockField label="Attempts" field="attempts" />
       <StockField label="Hints" field="hints" />
