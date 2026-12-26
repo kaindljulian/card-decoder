@@ -17,7 +17,18 @@ from cardinfo import RESOURCES, ROOT, load_cards, make_session
 CSV_PATH = RESOURCES / "monsters.csv"
 GZIP_PATH = ROOT / "public" / "monsters.csv.gz"
 
-COLUMNS = ["id", "name", "frame", "attribute", "level", "type", "atk", "def", "md"]
+COLUMNS = ["id", "name", "frame", "attribute", "level", "type", "atk", "def", "md", "arrows"]
+
+LINK_ARROWS = {
+    "Top-Left": "TL",
+    "Top": "T",
+    "Top-Right": "TR",
+    "Left": "L",
+    "Right": "R",
+    "Bottom-Left": "BL",
+    "Bottom": "B",
+    "Bottom-Right": "BR",
+}
 
 FRAMES = {
     "normal",
@@ -86,6 +97,7 @@ def to_row(card):
     is_link = card["frameType"] == "link"
     level = card.get("linkval") if is_link else card.get("level")
     formats = card["misc_info"][0].get("formats", [])
+    markers = set(card.get("linkmarkers") or ()) if is_link else ()
     return {
         "id": card["id"],
         "name": card["name"],
@@ -97,6 +109,7 @@ def to_row(card):
         # Link monsters have no DEF, which is not the same as '?'.
         "def": "" if is_link else clean_stat(card.get("def")),
         "md": int("Master Duel" in formats),
+        "arrows": " ".join(code for name, code in LINK_ARROWS.items() if name in markers),
     }
 
 

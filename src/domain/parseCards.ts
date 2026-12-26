@@ -1,4 +1,4 @@
-import type { Card } from './card.ts'
+import type { Card, LinkArrow } from './card.ts'
 
 /** Splits one CSV line. Only names are ever quoted, and no field spans lines. */
 function splitLine(line: string): string[] {
@@ -45,12 +45,13 @@ export function parseCards(csv: string): Card[] {
   const atk = column('atk')
   const def = column('def')
   const md = column('md')
+  const arrows = columns.indexOf('arrows')
 
   const cards: Card[] = []
   for (const line of lines) {
     const fields = splitLine(line)
     if (fields[md] !== '1') continue
-    cards.push({
+    const card: Card = {
       id: Number(fields[id]),
       name: fields[name],
       frame: fields[frame],
@@ -59,7 +60,11 @@ export function parseCards(csv: string): Card[] {
       type: fields[type],
       atk: Number(fields[atk]),
       def: fields[def] === '' ? null : Number(fields[def]),
-    })
+    }
+    if (arrows >= 0 && fields[arrows]) {
+      card.arrows = fields[arrows].split(' ') as LinkArrow[]
+    }
+    cards.push(card)
   }
   return cards
 }

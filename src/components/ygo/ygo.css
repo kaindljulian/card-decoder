@@ -27,7 +27,7 @@
 [data-frame='fusion'] { --frame: #8458a0; --box: #dccfe4; }
 [data-frame='synchro'] { --frame: #d3d2d0; --box: #efeeec; }
 [data-frame='xyz'] { --frame: #26242b; --box: #d9d7da; --frame-ink: #f5f2ea; }
-[data-frame='link'] { --frame: #1f629f; --box: #d2dfea; --frame-ink: #f5f2ea; }
+[data-frame='link'] { --frame: #1a5b97; --box: #d2dfea; --frame-ink: #f5f2ea; }
 
 .ygo-body {
   position: absolute;
@@ -38,6 +38,9 @@
     radial-gradient(70% 25% at 10% 80%, #fff2, transparent),
     var(--frame);
   box-shadow: inset 0 0 1.5cqw #0006, inset 0.5cqw 0.5cqw 0.6cqw #fff5;
+}
+[data-frame='link'] .ygo-body {
+  background: var(--frame) url('../../assets/link_frame.svg') center / 100% 100%;
 }
 [data-pendulum] .ygo-body {
   background:
@@ -83,6 +86,17 @@
   background: #11131d;
   box-shadow: 0 0 1cqw #0008;
 }
+.ygo-arrows {
+  position: absolute;
+  top: 19.8cqw;
+  left: 5cqw;
+  width: 90cqw;
+  height: 90cqw;
+  z-index: 2;
+  pointer-events: none;
+  overflow: visible;
+}
+[data-frame='link'] .ygo-name { text-shadow: 0 0.3cqw 0.8cqw #0008; }
 [data-pendulum] .ygo-art { left: 5.4cqw; width: 89.2cqw; height: 66cqw; }
 .ygo-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; max-width: none; }
 /* Shows only the artwork of a full card scan. */

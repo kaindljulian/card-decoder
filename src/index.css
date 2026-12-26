@@ -15,6 +15,9 @@
 .frame-swatch[data-pendulum] {
   background: linear-gradient(var(--frame) 45%, #2f908b 55%);
 }
+.frame-swatch[data-frame='link'] {
+  background: var(--frame) url('./assets/link_frame.svg') center / cover;
+}
 
 /* Scroll bars: a gray thumb that floats without a track. */
 * {

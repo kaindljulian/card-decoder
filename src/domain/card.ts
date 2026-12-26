@@ -3,6 +3,11 @@ export const PROPERTIES = ['frame', 'attribute', 'level', 'type', 'atk', 'def'] 
 
 export type Property = (typeof PROPERTIES)[number]
 
+/** The eight directions a Link Monster can point to. */
+export const LINK_ARROWS = ['TL', 'T', 'TR', 'L', 'R', 'BL', 'B', 'BR'] as const
+
+export type LinkArrow = (typeof LINK_ARROWS)[number]
+
 /** A stat printed as "?" on the card. */
 export const UNKNOWN_STAT = -1
 
@@ -17,6 +22,8 @@ export interface Card {
   atk: number
   /** Null for Link monsters */
   def: number | null
+  /** Active Link arrows for Link monsters. */
+  arrows?: readonly LinkArrow[]
 }
 
 export type PropertyValue = Card[Property]

@@ -21,13 +21,15 @@ function compare(guess: Card, target: Card) {
 }
 
 test('parses quoted names, "?" stats and Links without DEF', () => {
-  const header = 'id,name,frame,attribute,level,type,atk,def,md'
+  const header = 'id,name,frame,attribute,level,type,atk,def,md,arrows'
   const [quoted, link, ...rest] = parseCards(
-    `${header}\n1,"A, ""B""",effect,DARK,4,Fiend,-1,0,1\n2,C,link,WIND,2,Beast,100,,1\n3,D,effect,DARK,4,Fiend,0,0,0\n`,
+    `${header}\n1,"A, ""B""",effect,DARK,4,Fiend,-1,0,1,\n2,C,link,WIND,2,Beast,100,,1,R B\n3,D,effect,DARK,4,Fiend,0,0,0,\n`,
   )
   assert.equal(quoted.name, 'A, "B"')
   assert.equal(quoted.atk, -1)
+  assert.equal(quoted.arrows, undefined)
   assert.equal(link.def, null)
+  assert.deepEqual(link.arrows, ['R', 'B'])
   assert.equal(rest.length, 0, 'cards outside Master Duel are dropped')
 })
 

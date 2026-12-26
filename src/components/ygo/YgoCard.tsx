@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact'
 import { useState } from 'preact/hooks'
 import levelStar from '../../assets/level_star.svg'
 import rankStar from '../../assets/rank_star.svg'
-import type { Card, Property } from '../../domain/card.ts'
+import type { Card, LinkArrow, Property } from '../../domain/card.ts'
 import { formatFrame, formatValue } from '../../domain/format.ts'
 import { AttributeIcon } from '../AttributeIcon.tsx'
 import { imageUrl } from './imageUrl.ts'
@@ -57,6 +57,77 @@ function Blank({ width }: { width: number }) {
   return <span class="ygo-blank" style={{ width: `${width}cqw` }} />
 }
 
+const EDGE_ARROWS: readonly [LinkArrow, number][] = [
+  ['T', 0],
+  ['R', 90],
+  ['B', 180],
+  ['L', 270],
+]
+
+const CORNER_ARROWS: readonly [LinkArrow, number][] = [
+  ['TL', 0],
+  ['TR', 90],
+  ['BR', 180],
+  ['BL', 270],
+]
+
+/** The eight metallic Link arrow housings around a Link Monster's artwork. */
+function LinkArrows({ arrows }: { arrows?: readonly LinkArrow[] }) {
+  const active = new Set(arrows)
+  return (
+    <svg class="ygo-arrows" viewBox="0 0 90 90" aria-hidden="true">
+      {EDGE_ARROWS.map(([dir, deg]) => {
+        const isLit = active.has(dir)
+        return (
+          <g key={dir} transform={deg ? `rotate(${deg} 45 45)` : undefined}>
+            <polygon points="45,1.6 34.8,6.9 55.2,6.9" fill="#0007" />
+            <polygon points="45,1.0 35.2,6.5 38.7,5.7 45,2.6" fill="#d4dce8" />
+            <polygon points="45,1.0 54.8,6.5 51.3,5.7 45,2.6" fill="#8e98ab" />
+            <polygon points="35.2,6.5 54.8,6.5 51.3,5.7 38.7,5.7" fill="#566073" />
+            <polygon points="45,1.0 35.2,6.5 54.8,6.5" fill="none" stroke="#101622" stroke-width="0.5" />
+            {isLit ? (
+              <>
+                <polygon points="45,2.6 38.7,5.7 51.3,5.7" fill="#b81406" stroke="#260705" stroke-width="0.35" />
+                <polygon points="45,3.1 40.0,5.5 50.0,5.5" fill="#ee3814" />
+                <polygon points="45,3.8 41.8,5.3 48.2,5.3" fill="#ff934f" />
+              </>
+            ) : (
+              <>
+                <polygon points="45,2.6 38.7,5.7 51.3,5.7" fill="#09132b" stroke="#161e30" stroke-width="0.35" />
+                <polygon points="45,3.2 40.3,5.4 49.7,5.4" fill="#030712" />
+              </>
+            )}
+          </g>
+        )
+      })}
+      {CORNER_ARROWS.map(([dir, deg]) => {
+        const isLit = active.has(dir)
+        return (
+          <g key={dir} transform={deg ? `rotate(${deg} 45 45)` : undefined}>
+            <polygon points="2.5,2.5 13.1,2.5 2.5,13.1" fill="#0007" />
+            <polygon points="2.0,2.0 12.6,2.0 9.6,3.6 3.6,3.6" fill="#d4dce8" />
+            <polygon points="2.0,2.0 2.0,12.6 3.6,9.6 3.6,3.6" fill="#a6b0c2" />
+            <polygon points="12.6,2.0 2.0,12.6 3.6,9.6 9.6,3.6" fill="#566073" />
+            <polygon points="2.0,2.0 12.6,2.0 2.0,12.6" fill="none" stroke="#101622" stroke-width="0.5" />
+            {isLit ? (
+              <>
+                <polygon points="3.6,3.6 9.6,3.6 3.6,9.6" fill="#b81406" stroke="#260705" stroke-width="0.35" />
+                <polygon points="4.0,4.0 8.7,4.0 4.0,8.7" fill="#ee3814" />
+                <polygon points="4.6,4.6 7.5,4.6 4.6,7.5" fill="#ff934f" />
+              </>
+            ) : (
+              <>
+                <polygon points="3.6,3.6 9.6,3.6 3.6,9.6" fill="#09132b" stroke="#161e30" stroke-width="0.35" />
+                <polygon points="4.2,4.2 8.2,4.2 4.2,8.2" fill="#030712" />
+              </>
+            )}
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
 /** Roughly how many characters fit in the name bar before it has to squeeze. */
 const NAME_LENGTH = 16.5
 
@@ -97,6 +168,7 @@ export function YgoCard({ card, large, part = (_, content) => content }: Props) 
       <div class="ygo-art">
         <Art id={card.id} attribute={card.attribute} large={large} />
       </div>
+      {isLink && <LinkArrows arrows={card.arrows} />}
       {pendulum && <div class="ygo-scale" />}
       <div class="ygo-box">
         <div class="ygo-type">
