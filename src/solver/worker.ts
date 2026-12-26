@@ -1,22 +1,29 @@
-import { advise, type Advice, type AdviceRequest } from './advise.ts'
-import type { SolverTable } from './table.ts'
+import {
+    advise,
+    type Advice,
+    type AdviceRequest,
+    type SolverTable,
+} from './solver.ts';
 
 export type WorkerRequest =
-  | { kind: 'init'; table: SolverTable }
-  | { kind: 'advise'; id: number; request: AdviceRequest }
+    | { kind: 'init'; table: SolverTable }
+    | { kind: 'advise'; id: number; request: AdviceRequest };
 
 export interface WorkerResponse {
-  id: number
-  advice: Advice
+    id: number;
+    advice: Advice;
 }
 
-let table: SolverTable
+let table: SolverTable;
 
 self.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
-  if (data.kind === 'init') {
-    table = data.table
-    return
-  }
-  const response: WorkerResponse = { id: data.id, advice: advise(table, data.request) }
-  self.postMessage(response)
-}
+    if (data.kind === 'init') {
+        table = data.table;
+        return;
+    }
+    const response: WorkerResponse = {
+        id: data.id,
+        advice: advise(table, data.request),
+    };
+    self.postMessage(response);
+};

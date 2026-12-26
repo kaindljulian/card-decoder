@@ -1,0 +1,9 @@
+{
+    "tabWidth": 4,
+    "useTabs": false,
+    "printWidth": 80,
+    "bracketSameLine": false,
+    "jsxSingleQuote": true,
+    "singleQuote": true,
+    "plugins": ["prettier-plugin-tailwindcss"]
+}

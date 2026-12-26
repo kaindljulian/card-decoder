@@ -1,9 +1,8 @@
-import { render } from 'preact'
-import './index.css'
-import { App } from './app.tsx'
-import { startAdvisor } from './state/advice.ts'
-import { loadCatalog } from './state/catalog.ts'
+import { render } from 'preact';
+import './index.css';
+import { App } from './app.tsx';
+import { loadCatalog, startAdvisor } from './state.ts';
 
-void loadCatalog()
-startAdvisor()
-render(<App />, document.getElementById('app')!)
+void loadCatalog();
+startAdvisor();
+render(<App />, document.getElementById('app')!);

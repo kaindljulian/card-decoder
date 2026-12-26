@@ -11,12 +11,14 @@ npm install
 # set VITE_PUBLIC_ASSET_URL
 npm run dev
 ```
+
 **Important Commands**
-|  |  |
-| --- | --- |
-| `npm run sync` | Updates the card CSV |
-| `npm run sync:images` | Updates the CSV, then uploads missing card images |
-| `npm run tune` | Recalculates the hint strategy, takes about a minute |
+
+|                       |                                                      |
+| --------------------- | ---------------------------------------------------- |
+| `npm run sync`        | Updates the card CSV                                 |
+| `npm run sync:images` | Updates the CSV, then uploads missing card images    |
+| `npm run tune`        | Recalculates the hint strategy, takes about a minute |
 
 ## Card data
 
@@ -49,13 +51,13 @@ A hint reveals a random property that you do not know yet. Attempts and hints bo
 
 For a 9 day event with 4 attempts and 3 hints at the start (+4 attempts and +1 hint per daily login), and one free starting clue per card:
 
-| Hint price | Attempts per card | Hints per card | Estimated cards |
-| --- | --- | --- | --- |
-| 0.5 | 1.2 | 3.2 | 10.3 |
-| 1.0 | 2.5 | 1.5 | 11.2 |
-| 1.2 | 3.0 | 1.0 | 11.7 |
-| 1.5 | 3.7 | 0.5 | 9.7 |
-| Never use hints | 4.6 | 0 | 7.7 |
+| Hint price      | Attempts per card | Hints per card | Estimated cards |
+| --------------- | ----------------- | -------------- | --------------- |
+| 0.5             | 1.2               | 3.2            | 10.3            |
+| 1.0             | 2.5               | 1.5            | 11.2            |
+| 1.2             | 3.0               | 1.0            | 11.7            |
+| 1.5             | 3.7               | 0.5            | 9.7             |
+| Never use hints | 4.6               | 0              | 7.7             |
 
 The estimate assumes any attempts left after hints run out continue decoding cards without hints, and counts the unfinished last card as a fraction. In simulated events the solver decodes about 11.2 cards on average.
 
@@ -65,7 +67,7 @@ The estimate assumes any attempts left after hints run out continue decoding car
 
 - `src/domain` has the card model, CSV parser and the rules of the event. It has no UI code.
 - `src/solver` has the scoring and strategy. It runs in a web worker, and `scripts/tune.ts` uses the same code.
-- `src/state` has the signals that connect the two to the UI.
+- `src/state.ts` has the signals that connect the two to the UI.
 - `src/components` has the UI. The landing page at `/` is in `src/components/landing`, and the decoder at `/main` starts in `MainView.tsx`.
 
 The build writes the same page to `dist/index.html` and `dist/main/index.html`, so a static host can serve `/main` without a rewrite rule.
